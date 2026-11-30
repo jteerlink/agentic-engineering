@@ -49,7 +49,7 @@ Status: draft | approved | building | verifying | done | blocked
 - <AGENTS.md invariants touched, approvals needed, live checks that need credentials or network>
 
 ## Log
-<written by /implement: auditor verdict with local and live results; if blocked: root cause, approach, tried / failed / untried>
+<written by /implement: reviewer and auditor verdicts with local and live results; if blocked: root cause, approach, tried / failed / untried>
 ```
 
 Keep paths and code out of Decisions and Solution, because they go stale. Paths belong only in proof commands and seams. If the spec has no Done-when items, it is not a spec yet.

@@ -1,0 +1,7 @@
+name = "reviewer"
+description = "Fresh-context code reviewer run by /implement once the build is green, before the auditor. Reads the diff against the repo's standards and gives a fix for each finding; runs no proofs. Report only; never edit files."
+
+# Single source: the Claude agent file. Keep instructions there.
+developer_instructions = '''
+Read `.claude/agents/reviewer.md` (ignore its YAML frontmatter) and follow it exactly. Report only; never edit files.
+'''

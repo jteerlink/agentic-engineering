@@ -1,13 +1,13 @@
 ---
 name: agentic-engineering
-description: Inspect a repository and create or reconcile its agent harness — AGENTS.md (with CLAUDE.md as @AGENTS.md), ARCHITECTURE.md, docs/harness/workflow.md, and Pocock-style skills (grill-with-docs, to-spec, to-tickets, implement, tdd, diagnosing-bugs, handoff, retro) plus run-tickets (unattended ticket runs into one draft PR), an auditor agent, and an optional read-only ticket dashboard (docs/harness/dashboard.html), mirrored for Claude Code and Codex. Plans are ephemeral .scratch specs; durable knowledge is GLOSSARY.md and docs/adr/.
+description: Inspect a repository and create or reconcile its agent harness — AGENTS.md (with CLAUDE.md as @AGENTS.md), ARCHITECTURE.md, docs/harness/workflow.md, and Pocock-style skills (grill-with-docs, to-spec, to-tickets, implement, tdd, diagnosing-bugs, handoff, retro) plus run-tickets (unattended ticket runs into one draft PR), reviewer and auditor agents, and an optional read-only ticket dashboard (docs/harness/dashboard.html), mirrored for Claude Code and Codex. Plans are ephemeral .scratch specs; durable knowledge is GLOSSARY.md and docs/adr/.
 ---
 
 <!-- Skills under assets/skills (except run-tickets, written here) are adapted from mattpocock/skills, MIT License, Copyright (c) 2026 Matt Pocock -->
 
 # Agentic Engineering
 
-Give coding agents short, accurate direction: a root guide (`AGENTS.md`), an architecture map (`ARCHITECTURE.md`), hard invariants, real commands, and a light loop (`/grill-with-docs` -> `/to-spec` -> `/implement` -> `auditor`). Reflect the target repository as it exists.
+Give coding agents short, accurate direction: a root guide (`AGENTS.md`), an architecture map (`ARCHITECTURE.md`), hard invariants, real commands, and a light loop (`/grill-with-docs` -> `/to-spec` -> `/implement` -> `reviewer` -> `auditor`). Reflect the target repository as it exists.
 
 `<skill-dir>` means the directory containing this `SKILL.md`. Read [references/guide.md](references/guide.md) before writing anything.
 
@@ -20,7 +20,7 @@ Give coding agents short, accurate direction: a root guide (`AGENTS.md`), an arc
    - `<skill-dir>/assets/workflow.md` -> `docs/harness/workflow.md` (link it from README if one exists);
    - each `<skill-dir>/assets/skills/<name>.md` -> `.claude/skills/<name>/SKILL.md`, then replace every `{{repo: ...}}` marker with the repo's real seam, command, or source of truth (or delete the line if it doesn't apply);
    - one mirror for Codex: `ln -s ../.claude/skills .agents/skills` (never two copies);
-   - `<skill-dir>/assets/agents/auditor.md` -> `.claude/agents/auditor.md` (fill its markers); `<skill-dir>/assets/agents/auditor.toml` -> `.codex/agents/auditor.toml` (it only points to the `.md`);
+   - for each of `reviewer` and `auditor`: `<skill-dir>/assets/agents/<name>.md` -> `.claude/agents/<name>.md` (fill its markers); `<skill-dir>/assets/agents/<name>.toml` -> `.codex/agents/<name>.toml` (it only points to the `.md`);
    - only if the user said yes to the dashboard in step 1: `<skill-dir>/assets/dashboard.html` -> `docs/harness/dashboard.html` (copied as is; it has no markers);
    - append `.scratch/`, `.agents/` and `.claude/` to `.gitignore` (add each line only if missing).
 3. If an architectural boundary already exists, seed `docs/adr/0001-<slug>.md` and an offline test that guards it. Don't create `GLOSSARY.md` up front; `/grill-with-docs` creates it on the first term.
@@ -38,7 +38,7 @@ docs/harness/dashboard.html   (only if the user says yes)
 docs/adr/                      (when a boundary exists)
 .claude/skills/{grill-with-docs,to-spec,to-tickets,run-tickets,implement,tdd,diagnosing-bugs,handoff,retro}/SKILL.md
 .agents/skills -> ../.claude/skills
-.claude/agents/auditor.md
-.codex/agents/auditor.toml
+.claude/agents/{reviewer,auditor}.md
+.codex/agents/{reviewer,auditor}.toml
 .gitignore                     (+ .scratch/, .agents/, .claude/)
 ```

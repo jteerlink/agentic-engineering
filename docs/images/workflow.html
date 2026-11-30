@@ -55,7 +55,7 @@
 </head>
 <body>
 <div id="diagram">
-<svg id="svg" viewBox="0 0 1220 680" role="img" aria-label="Workflow: bugs go through /diagnosing-bugs, features through /grill-with-docs, /to-spec, /implement and auditor to a pull request, and large features through /to-tickets and /run-tickets to one draft pull request. You approve the spec, the ticket split, and every merge.">
+<svg id="svg" viewBox="0 0 1220 680" role="img" aria-label="Workflow: bugs go through /diagnosing-bugs, features through /grill-with-docs, /to-spec, /implement, reviewer and auditor to a pull request, and large features through /to-tickets and /run-tickets to one draft pull request. You approve the spec, the ticket split, and every merge.">
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path class="head" d="M0 1 L9 5 L0 9 z"/>
@@ -99,7 +99,7 @@ add("text", { class: "track", x: 20, y: 428 }, "Multi-session");
 // Bugs
 node(0, 30, { title: "Diagnose", cmd: "/diagnosing-bugs", note: "reproduce it first" });
 wire("M316 70 H888 V178");
-add("text", { class: "label", x: 600, y: 62, "text-anchor": "middle" }, "small fix, checked by the auditor");
+add("text", { class: "label", x: 600, y: 62, "text-anchor": "middle" }, "small fix, checked by reviewer and auditor");
 wire("M290 110 V145 H448 V178");
 add("text", { class: "label", x: 369, y: 138, "text-anchor": "middle" }, "bigger fix");
 
@@ -107,12 +107,12 @@ add("text", { class: "label", x: 369, y: 138, "text-anchor": "middle" }, "bigger
 node(0, 180, { title: "Clarify", cmd: "/grill-with-docs", note: "only if unclear", kind: "optional" });
 node(1, 180, { title: "Spec", cmd: "/to-spec", gate: "You approve it" });
 node(2, 180, { title: "Implement", cmd: "/implement", note: "test-first with /tdd" });
-node(3, 180, { title: "Verify", cmd: "auditor", note: "fresh context", kind: "verify" });
+node(3, 180, { title: "Verify", cmd: "reviewer → auditor", note: "fresh context each", kind: "verify" });
 node(4, 180, { title: "Pull request", note: "", gate: "You review, merge", kind: "pr" });
 add("text", { class: "note", x: COL[4] + 16, y: 227 }, "evidence from the Log");
 for (const x of [316, 536, 756, 976]) wire(`M${x} 220 H${x + 42}`);
 wire("M868 260 C868 312 688 312 688 262", "wire loop");
-add("text", { class: "label", x: 778, y: 318, "text-anchor": "middle" }, "findings: up to 3 repairs, then blocked");
+add("text", { class: "label", x: 778, y: 318, "text-anchor": "middle" }, "fixes applied; up to 3 repairs, then blocked");
 
 // Multi-session
 wire("M448 260 V381");
@@ -148,7 +148,7 @@ const LAND = [
   [["GLOSSARY.md", "kept"], ["docs/adr/", "kept"]], "terms and decisions",
   [["spec.md", "scratch"], ["issues/NN-*.md", "scratch"]], ".scratch/<slug>/",
   [["tests", "kept"], ["commits", "kept"]], "red first, then green",
-  [["spec.md ## Log", "scratch"]], "verdict, local vs live",
+  [["spec.md ## Log", "scratch"]], "verdicts, local vs live",
   [["PR description", "kept"]], "proofs and their results",
 ];
 for (let i = 0; i < 5; i++) {
