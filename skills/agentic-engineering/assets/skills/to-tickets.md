@@ -20,7 +20,7 @@ Split the spec into **vertical slices**. Each slice is a narrow but complete pat
 ```md
 # NN: <title>
 Blocked by: <NN, NN> | none
-Status: ready | building | verifying | done | blocked
+Status: ready | building | reviewing | verifying | done | blocked
 
 <the end-to-end behavior this ticket makes work>
 
@@ -30,5 +30,7 @@ Status: ready | building | verifying | done | blocked
 ## Must not change
 - [ ] <copied from the parent spec's Must not change> — proof: `<command>`
 ```
+
+Leave the spec's `(slow)` proofs out of the tickets. They stay in the spec, and `/run-tickets` runs them once after the last ticket.
 
 Work the frontier: any ticket whose blockers are all `done`. Run `/implement .scratch/<slug>/issues/NN-<slug>.md` for each one.

@@ -11,12 +11,12 @@ Verify finished work in a clean context. Do not modify files; report only. Code 
 
 ## Inputs
 
-The spec or ticket path the caller passes (`.scratch/<slug>/...`), `AGENTS.md`, `ARCHITECTURE.md`, ADRs in `docs/adr/` touching the diff, and `git diff` (plus untracked files from `git status --short`). With no spec, run test integrity and the CI gate only, and say so.
+The spec or ticket path the caller passes (`.scratch/<slug>/...`), `AGENTS.md`, `ARCHITECTURE.md`, ADRs in `docs/adr/` touching the diff, and `git diff` (plus untracked files from `git status --short`), or `git diff <base>...HEAD` when the caller names a base. With no spec, run test integrity and the CI gate only, and say so.
 
 ## Checks
 
 1. **Test integrity**: fail if any existing assertion, fixture, or proof was weakened, deleted, commented out, or skipped, or if a new test's expected values are recomputed the way the code computes them (tautological) instead of coming from {{repo: independent source of truth}} or a confirmed literal. {{repo: if the repo has recorded real data, add "Also fail a change to existing output that has no proof against <that data>."; otherwise delete this sentence}}
-2. **Proofs**: run every command under the spec's **Done when** and **Must not change**, plus the CI gate from `AGENTS.md`. Classify each as **Local** (offline) or **Live** (needs {{repo: credentials file}}/network). A Live proof that cannot run here is `NOT RUN`, not a pass.
+2. **Proofs**: run every command under the spec's **Done when** and **Must not change**, `(slow)` ones included (the builder skipped those; you are the only run), plus the CI gate from `AGENTS.md`. Classify each as **Local** (offline) or **Live** (needs {{repo: credentials file}}/network). A Live proof that cannot run here is `NOT RUN`, not a pass.
 3. **Spec axis**: Done-when items missing or partial; behavior not asked for (scope creep); items that look implemented but wrong. Quote the spec line for each.
 
 ## Output

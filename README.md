@@ -187,7 +187,7 @@ These are installed into the repo, so you call them by their short names. Only t
 
 ## Ticket board
 
-Say yes when the installer asks, and the board is installed at `docs/harness/dashboard.html`. `/run-tickets` starts it in the background and gives you the link. Outside a run, ask the agent to start the ticket board, or run it yourself from the repo root:
+Say yes when the installer asks, and the board is installed at `docs/harness/dashboard.html`. `/run-tickets` starts it in the background and opens it in your default browser. Outside a run, ask the agent to start the ticket board, or run it yourself from the repo root:
 
 ```
 ln -sf ../docs/harness/dashboard.html .scratch/dashboard.html
@@ -196,8 +196,8 @@ python3 -m http.server 8765 --bind 127.0.0.1 -d .scratch
 
 Then go to http://127.0.0.1:8765/dashboard.html.
 
-- **One row per spec**, with tickets lined up under **Waiting → Ready → Building → Verifying → Done**. Blocked tickets and tickets with an unrecognised status go to **Needs attention**, so they never silently disappear.
-- **Motion only where work is happening:** the arrows into and out of Building and Verifying animate; building cards show "Being worked on" and verifying cards "Auditor checking". If nothing is in progress, nothing moves.
+- **One row per spec**, with tickets lined up under **Waiting → Ready → Building → Reviewing → Verifying → Done**. Blocked tickets and tickets with an unrecognised status go to **Needs attention**, so they never silently disappear.
+- **Motion only where work is happening:** the arrows into and out of Building, Reviewing and Verifying animate; building cards show "Being worked on", reviewing cards "Reviewer checking" (the `reviewer` agent, code standards) and verifying cards "Auditor checking" (the `auditor` agent, proofs and spec). If nothing is in progress, nothing moves.
 - **Finished specs fold away:** a spec whose tickets are all done moves into a collapsed **Finished specs** section. `/retro` deletes it once its PR is merged.
 - **Stale is obvious:** if the server stops answering, a banner appears, the last good view stays, and all animation stops.
 - **Light, dark, or follow the system**, from the switch in the top right. Reduced-motion settings are respected.
