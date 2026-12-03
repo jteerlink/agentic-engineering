@@ -92,9 +92,6 @@ pre code { font-size: inherit; overflow-wrap: normal; }
 .status-list { display: grid; gap: 18px; }
 .status-list > div { display: grid; grid-template-columns: 110px 1fr; gap: 12px; align-items: baseline; }
 .check { font-size: clamp(28px, 3cqw, 42px); color: var(--accent); line-height: 1; }
-.choices { display: grid; gap: 18px; }
-.choice { display: grid; grid-template-columns: .8fr 1.4fr; gap: 24px; border-bottom: 1px solid var(--rule); padding-bottom: 18px; align-items: baseline; }
-.choice:last-child { border-bottom: 0; }
 .deck-nav {
   position: fixed; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   display: flex; gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--rule); z-index: 20;
@@ -128,7 +125,7 @@ pre code { font-size: inherit; overflow-wrap: normal; }
   .route { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .route .arrow { transform: rotate(90deg); width: fit-content; }
   .diagram { min-width: 780px; }
-  .choice, .rule-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .rule-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .slide-foot { flex-wrap: wrap; }
   .deck-nav { position: sticky; width: fit-content; margin-left: auto; margin-right: 16px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
   main { padding-bottom: 20px; }
@@ -222,7 +219,7 @@ pre code { font-size: inherit; overflow-wrap: normal; }
           <tr class="group"><th colspan="3" scope="colgroup">Execution + verification</th></tr>
           <tr><td class="challenge">“Done” gets decided after the code is written</td><td class="pattern-name">Define done before code<span class="refs">[1,4,5]</span><span class="pattern-desc">Agree on observable criteria and runnable checks first.</span></td><td class="solution"><code>/to-spec</code>: done-when + failing proof first</td></tr>
           <tr><td class="challenge">Long tasks drift and lose progress</td><td class="pattern-name">One feature, state on disk<span class="refs">[3,4]</span><span class="pattern-desc">One scoped unit at a time; progress saved in files.</span></td><td class="solution">One <code>.scratch</code> spec; its Log holds progress</td></tr>
-          <tr><td class="challenge">Agents grade their own work too kindly</td><td class="pattern-name">Builder is not the checker<span class="refs">[4,5]</span><span class="pattern-desc">A fresh agent verifies; builders never self-approve.</span></td><td class="solution">Fresh <code>auditor</code> reruns proof</td></tr>
+          <tr><td class="challenge">Agents grade their own work too kindly</td><td class="pattern-name">Builder is not the checker<span class="refs">[4,5]</span><span class="pattern-desc">A fresh agent verifies; builders never self-approve.</span></td><td class="solution">Fresh <code>reviewer</code>, then <code>auditor</code></td></tr>
           <tr><td class="challenge">Agents take risky actions without asking</td><td class="pattern-name">Humans steer, agents execute<span class="refs">[1,2,5]</span><span class="pattern-desc">People set intent and approve risk; agents do the work.</span></td><td class="solution">Approval gates; commit only on request</td></tr>
         </tbody>
       </table>
@@ -276,20 +273,27 @@ pre code { font-size: inherit; overflow-wrap: normal; }
     <h2 id="execution-heading">Build, prove, <em>review the final tree.</em></h2>
     <figure>
       <div class="diagram-scroll">
-        <svg class="diagram" viewBox="0 0 1120 300" role="img" aria-label="Read the spec and confirm its proofs fail, edit and run proofs, then a fresh reviewer and auditor check it. Review fixes, failed proofs and audit findings return to the builder, with at most three repairs for the same failure. Only a passing review proceeds to logging the result and drafting PR evidence.">
+        <svg class="diagram" viewBox="0 0 1120 300" role="img" aria-labelledby="execution-title execution-desc">
+          <title id="execution-title">Inside /implement</title>
+          <desc id="execution-desc">The builder confirms the proofs fail, builds against fast proofs, then a fresh reviewer checks the diff against the repo's rules and a fresh auditor runs every proof, slow ones included, against the spec; failed proofs, reviewer fixes and audit findings return to the builder, and a reviewer finding that needs a decision goes to you.</desc>
           <defs><marker id="loop-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="currentColor"/></marker></defs>
-          <rect class="node" x="0" y="70" width="225" height="120" rx="4"/><text class="heading" x="20" y="107">Read + red</text><text x="20" y="143">Spec, rules, ADRs</text><text class="sub" x="20" y="171">Proofs fail first</text>
-          <rect class="node highlight" x="300" y="70" width="225" height="120" rx="4"/><text class="heading accent" x="320" y="107">Edit + run proof</text><text x="320" y="143">Smallest working diff</text><text class="sub" x="320" y="171">Every spec proof</text>
-          <rect class="node" x="600" y="70" width="225" height="120" rx="4"/><text class="heading" x="620" y="107">Review + audit</text><text x="620" y="143">Standards, then spec</text><text class="sub" x="620" y="171">Local vs Live proofs</text>
-          <rect class="node" x="900" y="70" width="220" height="120" rx="4"/><text class="heading" x="920" y="107">Log + hand back</text><text x="920" y="143">Spec Log + status</text><text class="sub" x="920" y="171">Draft PR evidence</text>
-          <path class="edge" d="M225 130H300" marker-end="url(#loop-arrow)"/><text class="sub" x="237" y="116">red</text>
-          <path class="edge" d="M525 130H600" marker-end="url(#loop-arrow)"/><text class="sub" x="538" y="116">exit 0</text>
-          <path class="edge" d="M825 130H900" marker-end="url(#loop-arrow)"/><text class="sub" x="841" y="116">PASS</text>
-          <path class="edge" d="M712 190V240H412V190" marker-end="url(#loop-arrow)"/><text class="sub" x="451" y="269">Finding → apply fix + re-check</text>
-          <path class="edge" d="M475 70V25H350V70" marker-end="url(#loop-arrow)"/><text class="sub" x="360" y="16">Proof fails → repair</text>
+          <path class="edge" d="M188 130H232" marker-end="url(#loop-arrow)"/>
+          <path class="edge" d="M420 130H464" marker-end="url(#loop-arrow)"/>
+          <path class="edge" d="M652 130H696" marker-end="url(#loop-arrow)"/>
+          <path class="edge" d="M884 130H928" marker-end="url(#loop-arrow)"/>
+          <path class="edge" d="M380 70V28H272V70" marker-end="url(#loop-arrow)"/><text class="sub" x="326" y="18" text-anchor="middle">Proof fails → repair</text>
+          <path class="edge optional" d="M558 70V44" marker-end="url(#loop-arrow)"/><text class="sub" x="568" y="64">Needs decision</text>
+          <path class="edge" d="M558 190V226H357V190" marker-end="url(#loop-arrow)"/><text class="sub" x="458" y="216" text-anchor="middle">Fix → re-check</text>
+          <path class="edge" d="M790 190V262H295V190" marker-end="url(#loop-arrow)"/><text class="sub" x="542" y="288" text-anchor="middle">Finding → repair</text>
+          <rect class="node optional" x="480" y="4" width="156" height="40" rx="4"/><text x="558" y="30" text-anchor="middle">You decide</text>
+          <rect class="node" x="0" y="70" width="188" height="120" rx="4"/><text class="heading" x="18" y="107">Read + red</text><text x="18" y="143">Spec + rules</text><text class="sub" x="18" y="171">Proofs fail first</text>
+          <rect class="node" x="232" y="70" width="188" height="120" rx="4"/><text class="heading" x="250" y="107">Build</text><text x="250" y="143">Smallest diff</text><text class="sub" x="250" y="171">Fast proofs only</text>
+          <rect class="node highlight" x="464" y="70" width="188" height="120" rx="4"/><text class="heading accent" x="482" y="107">Reviewer</text><text x="482" y="143">Diff vs rules</text><text class="sub" x="482" y="171">Runs no proofs</text>
+          <rect class="node highlight" x="696" y="70" width="188" height="120" rx="4"/><text class="heading accent" x="714" y="107">Auditor</text><text x="714" y="143">Every proof</text><text class="sub" x="714" y="171">Slow ones + spec</text>
+          <rect class="node" x="928" y="70" width="188" height="120" rx="4"/><text class="heading" x="946" y="107">Log</text><text x="946" y="143">Spec Log</text><text class="sub" x="946" y="171">Draft PR evidence</text>
         </svg>
       </div>
-      <figcaption>At most 3 repairs for the same failure, shared across build and review. Stop as blocked if unresolved, a required gate is unavailable, or an invariant conflicts.</figcaption>
+      <figcaption>Only a PASS moves right. At most 3 repairs per failure across build, review and audit; then it stops as blocked.</figcaption>
     </figure>
     <div class="band"><p>Done applies to the <strong>checked revision</strong>. Blocked work logs tried / failed / untried in the spec.</p></div>
     <footer class="slide-foot"><span>Keep assertions and fixtures intact.</span><span>Commit, push, and PR only when requested.</span></footer>
@@ -309,7 +313,7 @@ pre code { font-size: inherit; overflow-wrap: normal; }
     </div>
     <div class="grid two">
       <div class="open-block active"><span class="label">Stops, never guesses</span><p>Stops at the first blocked ticket; its Log is the handoff. A rerun resumes. Never merges, marks ready, or deploys.</p></div>
-      <div class="open-block"><span class="label">Optional ticket board</span><p>A read-only page that shows every ticket live: Waiting, Ready, Building, Verifying, Done, Needs attention.</p></div>
+      <div class="open-block"><span class="label">Optional ticket board</span><p>A read-only page that shows every ticket live: Waiting, Ready, Building, Reviewing, Verifying, Done, Needs attention.</p></div>
     </div>
     <footer class="slide-foot"><span>Running /run-tickets approves pushing that spec's draft PR, nothing more.</span><span>Tickets stay in the main checkout; the board reads them there.</span></footer>
   </div>
@@ -374,12 +378,34 @@ reviewer PASS · auditor PASS · local 2/2 · live NOT RUN</code></pre></div>
   <div class="frame">
     <header class="slide-head"><span class="kicker">Right-size the process</span><span class="slide-no">11 / 12</span></header>
     <h2 id="choose-heading">Use the workflow <em>the task needs.</em></h2>
-    <div class="choices content">
-      <div class="choice"><h3>New / outdated harness</h3><p><code>/agentic-engineering:agentic-engineering</code></p></div>
-      <div class="choice"><h3>Small fix or bug</h3><p>Ask directly. Bugs: <code>/diagnosing-bugs</code> first.<br><span class="small">A red loop before any hypothesis. No spec unless the public contract changes.</span></p></div>
-      <div class="choice"><h3>New capability / contract change</h3><p><code>/to-spec</code> → <code>/implement &lt;spec&gt;</code><br><span class="small">Multi-session? <code>/to-tickets</code> → <code>/run-tickets &lt;spec&gt;</code>, one draft PR.</span></p></div>
-      <div class="choice"><h3>Scope or proof unclear</h3><p><code>/grill-with-docs</code> first → then spec and implement.<br><span class="small">Same session: the spec needs the reasoning first-hand.</span></p></div>
-    </div>
+    <figure>
+      <div class="diagram-scroll">
+        <svg class="diagram" viewBox="0 0 1120 320" role="img" aria-labelledby="choose-title choose-desc">
+          <title id="choose-title">Which workflow to use</title>
+          <desc id="choose-desc">Set up or refresh the harness first; a small fix or bug skips the spec and starts at /diagnosing-bugs; an unclear scope goes through /grill-with-docs before /to-spec; a spec that fits one session goes to /implement, a bigger one to /to-tickets and /run-tickets.</desc>
+          <defs><marker id="choose-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="currentColor"/></marker></defs>
+          <path class="edge" d="M184 110H244" marker-end="url(#choose-arrow)"/><text class="sub" x="214" y="98" text-anchor="middle">yes</text>
+          <path class="edge" d="M414 110H474" marker-end="url(#choose-arrow)"/><text class="sub" x="444" y="98" text-anchor="middle">no</text>
+          <path class="edge" d="M644 110H698" marker-end="url(#choose-arrow)"/><text class="sub" x="671" y="98" text-anchor="middle">yes</text>
+          <path class="edge" d="M840 110H938" marker-end="url(#choose-arrow)"/><text class="sub" x="889" y="98" text-anchor="middle">fits</text>
+          <path class="edge" d="M100 166V228" marker-end="url(#choose-arrow)"/><text class="sub" x="110" y="204">no</text>
+          <path class="edge" d="M330 166V228" marker-end="url(#choose-arrow)"/><text class="sub" x="340" y="204">yes</text>
+          <path class="edge" d="M560 166V228" marker-end="url(#choose-arrow)"/><text class="sub" x="570" y="204">no</text>
+          <path class="edge" d="M654 270H747V152" marker-end="url(#choose-arrow)"/>
+          <path class="edge" d="M793 150V228" marker-end="url(#choose-arrow)"/><text class="sub" x="803" y="204">too big</text>
+          <path class="node" d="M100 54L184 110L100 166L16 110Z"/><text x="100" y="106" text-anchor="middle">Harness</text><text x="100" y="130" text-anchor="middle">current?</text>
+          <path class="node" d="M330 54L414 110L330 166L246 110Z"/><text x="330" y="106" text-anchor="middle">Small fix</text><text x="330" y="130" text-anchor="middle">or bug?</text>
+          <path class="node" d="M560 54L644 110L560 166L476 110Z"/><text x="560" y="106" text-anchor="middle">Scope</text><text x="560" y="130" text-anchor="middle">clear?</text>
+          <rect class="node highlight" x="700" y="70" width="140" height="80" rx="4"/><text class="heading accent" x="716" y="102">Spec</text><text class="path" x="716" y="132">/to-spec</text>
+          <rect class="node" x="940" y="70" width="176" height="80" rx="4"/><text class="heading" x="956" y="102">Implement</text><text class="path" x="956" y="132">/implement</text>
+          <rect class="node" x="0" y="230" width="220" height="80" rx="4"/><text class="heading" x="14" y="262">Set up</text><text class="path" x="14" y="292" style="font-size:15px">/agentic-engineering</text>
+          <rect class="node" x="236" y="230" width="200" height="80" rx="4"/><text class="heading" x="252" y="262">Fix, no spec</text><text class="path" x="252" y="292">/diagnosing-bugs</text>
+          <rect class="node" x="466" y="230" width="188" height="80" rx="4"/><text class="heading" x="482" y="262">Interview</text><text class="path" x="482" y="292">/grill-with-docs</text>
+          <rect class="node" x="772" y="230" width="344" height="80" rx="4"/><text class="heading" x="788" y="262">Run unattended</text><text class="path" x="788" y="292">/to-tickets → /run-tickets</text>
+        </svg>
+      </div>
+      <figcaption>A ticket run ends in one draft PR per spec.</figcaption>
+    </figure>
     <footer class="slide-foot"><span>A clear request does not need an interview.</span><span>A small fix does not need a spec.</span></footer>
   </div>
 </section>

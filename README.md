@@ -5,7 +5,7 @@ A Claude Code and Codex plugin that gives a repository a short, accurate agent h
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.png">
-    <img src="docs/images/dashboard-light.png" width="900" alt="The ticket board: tickets for two specs moving from Waiting through Ready, Building, Verifying and Done, with one blocked ticket under Needs attention">
+    <img src="docs/images/dashboard-light.png" width="900" alt="The ticket board: tickets for two specs moving from Waiting through Ready, Building, Reviewing, Verifying and Done, with one blocked ticket under Needs attention">
   </picture>
   <br>
   <sub>The optional ticket board, showing tickets moving through the workflow.</sub>
@@ -18,8 +18,8 @@ You run one command in a repo. The agent reads the codebase, finds the real test
 - **`AGENTS.md`** (with `CLAUDE.md` pointing at it): invariants, real commands, patterns. Short and operational.
 - **`ARCHITECTURE.md`**: components, flow, and contracts.
 - **Nine workflow skills** in `.claude/skills/`, each filled in with this repo's own test seams and commands.
-- **A `reviewer` agent** that reads the finished diff in a fresh context against the repo's standards and gives a fix for each finding; `/implement` applies the fixes itself and asks you only when a finding needs a decision.
-- **An `auditor` agent** that then runs the proofs in a fresh context and checks the work against the spec.
+- **A `reviewer` agent** that reads the finished diff in a fresh context for bugs, security, `AGENTS.md` and ADR compliance, and code quality, and gives a one-line fix for each finding. It runs no tests. `/implement` applies the fixes itself and asks you only when an important finding needs a decision.
+- **An `auditor` agent** that runs once the reviewer passes, also in a fresh context. It checks that no test was weakened, runs every proof (including the slow end-to-end ones the builder skips), and checks the work against the spec.
 - **The ticket board** (only if you say yes when asked).
 
 Claude Code and Codex share one copy of everything. Codex reads the same skills through a symlink, so the two never drift apart.
@@ -122,15 +122,19 @@ Status: approved
 ## Done when
 - [ ] GET /reports/:id/export.csv returns the report as CSV — proof: `pytest tests/test_export.py` (fails today)
 
+- [ ] The same export, end to end in the browser — proof: `npx playwright test export` (slow)
+
 ## Must not change
 - [ ] Existing behavior stays the same — proof: `make test`
 ```
+
+Proofs marked `(slow)`, such as browser tests, are left to the auditor. Every goal still needs a fast proof that fails today.
 
 ```
 /implement .scratch/csv-export/spec.md
 ```
 
-It runs the "Must not change" proofs first and stops if they are already red. Then it builds red-first, repairs at most 3 times per proof, and logs the reviewer's and auditor's verdicts in the spec. Local and live results are recorded separately, so "not run" is never reported as "passed".
+It runs the "Must not change" proofs first and stops if they are already red. Then it builds red-first and repairs at most 3 times per proof. Next, `reviewer` checks the diff: `/implement` applies every suggested fix and asks the same reviewer to check again until it passes. Then `auditor` runs all the proofs and gives a verdict. Both verdicts are logged in the spec, with local and live results recorded separately, so "not run" is never reported as "passed".
 
 ### Example: work that spans sessions
 
