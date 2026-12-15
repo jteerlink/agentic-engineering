@@ -14,7 +14,7 @@ Split the spec into **vertical slices**. Each slice is a narrow but complete pat
 ## Steps
 
 1. Read the spec (the argument, or `.scratch/*/spec.md` from this conversation) and the code it touches.
-2. Present a numbered list. For each ticket give the **title**, **blocked by**, and **what it delivers**. Ask whether the granularity, the blocking edges, and the merges/splits are right. Iterate until the user approves.
+2. Use the approved split. If missing, infer titles, dependencies and outcomes within approved scope. Ask only for material changes to scope, risk, cost or coverage, or an explicit approval gate.
 3. Write one file per ticket at `.scratch/<slug>/issues/NN-<slug>.md`, numbered from `01` in dependency order:
 
 ```md
@@ -25,12 +25,12 @@ Status: ready | building | reviewing | verifying | done | blocked
 <the end-to-end behavior this ticket makes work>
 
 ## Done when
-- [ ] <criterion> — proof: `<command>` (fails today)
+- [ ] <outcome> — `<focused fast command>` or <pending parent proof>
 
 ## Must not change
-- [ ] <copied from the parent spec's Must not change> — proof: `<command>`
+- [ ] <affected fast regression only> — `<command>`
+
+## Log
 ```
 
-Leave the spec's `(slow)` proofs out of the tickets. They stay in the spec, and `/run-tickets` runs them once after the last ticket.
-
-Work the frontier: any ticket whose blockers are all `done`. Run `/implement .scratch/<slug>/issues/NN-<slug>.md` for each one.
+Keep all browser-related and long-running tests and the full gate on the parent spec for final verification. Link deferred outcomes to parent proofs. Ensure every ticket outcome is covered by the integrated checks. Do not start work or publish unless authorized.

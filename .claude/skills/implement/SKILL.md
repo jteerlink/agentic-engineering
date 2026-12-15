@@ -1,17 +1,30 @@
 ---
 name: implement
-description: Implement an approved .scratch spec or ticket test-first, run its proofs, fix what a fresh reviewer finds, get a fresh auditor verdict, and log the result in the spec. Run as /implement <path-to-spec-or-ticket>, or with a small fix described in chat.
+description: Build a quick fix, approved spec or ticket with focused checks. Verify the integrated change at the end.
 ---
 
 <!-- Adapted from mattpocock/skills (implement), MIT License, Copyright (c) 2026 Matt Pocock -->
 
 # Implement
 
-1. **Understand.** Read the spec or ticket, `AGENTS.md`, `ARCHITECTURE.md`, the relevant ADRs, and the code in the area. Set `Status: building`. Before editing, run the **Must not change** proofs (or the CI gate if there is no spec); if any is already red, stop and tell the user rather than building on a broken baseline. State a short plan and go. Stop for approval only at an approval gate listed in `AGENTS.md`.
-2. **Red first.** Use `/tdd` at the agreed seams. Run each **Done when** proof and confirm it fails on an assertion. A missing test file or an import error does not count. If a test was written after the code, instead break the code on purpose, confirm the proof fails on an assertion, restore it, and log the break. If a proof already passes, it cannot show the change, so stop and fix the spec with the user. Skip this step for behavior-preserving work.
-3. **Green.** Make the smallest change that satisfies Done when and the `AGENTS.md` Invariants. Never weaken, skip, or delete an existing assertion or fixture. Run single test files while you work. Once it's green, run every **Must not change** proof and the CI gate. Run proofs and the gate in the foreground: nothing wakes you when a background command finishes.
-4. **Repair.** Fix root causes. After 3 failed repairs of the same proof or finding (counting reviewer and auditor rounds too), stop and mark it blocked.
-5. **Review.** Spawn `reviewer` in the checkout that holds your changes (your worktree, if you are in one). Don't give it or the auditor worktree isolation of their own, because a fresh worktree can't see uncommitted changes. Apply every finding that has a **Fix**, `Nit`s included, without asking, then rerun the tests it touches and the CI gate. Never fix one by weakening a test. A finding marked **Needs decision** you don't guess at: if it is `Important`, stop with `Status: building` and ask the user; if it is a `Nit`, list it under Open questions in the PR description. If you think a Fix is wrong, say why to the same reviewer with SendMessage (up to 3 rounds) instead of applying it or ignoring it. After fixes, ask the same reviewer to re-check with SendMessage until it says `PASS`.
-6. **Verify.** Set `Status: verifying`, then spawn `auditor` the same way and pass it the spec path. Repair any `Important` finding (set `Status: building` while you repair, `verifying` again before the next round) and run the auditor again. If a repair changes more than a few lines, ask the reviewer to re-check it first. If you dispute a finding, ask the same auditor a follow-up with SendMessage (say why you think it's wrong, up to 3 rounds) instead of repairing blindly or spawning a new one.
-7. **Log.** Append the reviewer and auditor verdicts to the spec's `## Log`, with local and live results reported separately, and set `Status: done` or `blocked`. If blocked, record the root cause found (or best hypothesis), the approach taken, each fix tried and how it failed, and what remains untried, so the next session can resume from the spec. If a decision qualifies for an ADR or a term emerged, write it now (see `/grill-with-docs`).
-8. **Hand back.** Draft a PR description: Problem, Change, Evidence (each proof command and its result, Local vs Live), affected records or users, Open questions (if any), and Reversibility (one-way or two-way door). If this work needed 2+ repairs for the same mistake in the repo, propose a one-line `AGENTS.md` Invariant or a check (`/retro`). Commit, push, or open a PR only when the user asks.
+Read `AGENTS.md`, relevant architecture, ADRs, code and any spec or ticket. Respect approval gates and explicit holds. Choose the smallest applicable path:
+
+- **Quick:** clear, reversible local change without a boundary or design decision. Use the request as acceptance criteria; no scratch files.
+- **Standard:** use a short approved spec. If scope is unclear, clarify before building.
+- **Complex:** use a full approved spec for risky or multi-session work. Before building on a migration, permissions change or shared contract, get a fresh reviewer checkpoint on that boundary and run focused fast checks. Split into tickets only when useful.
+
+## Build
+
+1. Set `Status: building` where applicable. Identify focused fast checks for touched behavior and relevant regressions. Run a focused baseline when useful. Stop on relevant or unexplained baseline failures; record demonstrated unrelated failures for comparison at handoff.
+2. Use `/tdd` one behavior at a time. Confirm a fast test fails on the intended assertion, then make the smallest change and rerun it. If already green, check whether the behavior exists or improve the proof; ask only if intent changes. For behavior-preserving changes verify preservation instead. Never weaken existing tests or fixtures.
+3. **Final only:** reserve every browser-related or long-running test for the final audit of the whole spec, even if unmarked, fast in a browser, or nested inside another command. Use a fast non-browser subset or defer the entire command. This applies to baseline, diagnosis, red/green, repairs and checkpoints. If only a deferred check can prove the change, prepare it now and record it as pending; do not invent a proxy. For quick work the final check is the end of the fix.
+4. Run affected fast regressions. For a ticket, append evidence and pending parent checks to its `## Log`, mark it `done` for dependency purposes and return to the runner. No full gate, per-ticket audit or PR description. A standalone ticket also requires parent verification after the last slice.
+
+## Final verification
+
+Run once after the whole change is built. `/run-tickets` enters here directly with the parent spec and branch base. Use the checkout holding the changes; pass the same base and revision to both agents, or include staged, unstaged and untracked changes for local work.
+
+1. Except for quick fixes, set `Status: reviewing` and ask a fresh `reviewer` to inspect the integrated diff. Resolve **Important** findings and recheck changed areas with that reviewer. Ask for decisions only on blocking trade-offs. Report nits together; never start a repair cycle for nits alone.
+2. Set `Status: verifying` when tracked. Ask a fresh `auditor` to verify the reviewed change, including the full CI gate and all deferred checks. For quick fixes use just this agent, passing the request and asking for the reviewer checks too. Require independent evidence before marking done.
+3. Repair Important failures within approved scope, using focused fast checks. Recheck changed code with the reviewer where applicable and repeat final verification on the revised result. Only retry deferred checks at this final stage. Stop after three failed repairs of the same issue or on a missing prerequisite. Never overwrite unrelated work to compare baselines.
+4. Log verdicts, revision, Local and Live evidence and set `done` only on PASS; otherwise set `blocked` with cause, attempts and next action. For quick fixes give a short result in chat. For a spec summarize problem, change, evidence and any risks or open questions once. Record durable decisions per `/grill-with-docs`. Commit or publish only when authorized.

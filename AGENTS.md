@@ -32,7 +32,7 @@ This repo is the `agentic-engineering` skill, shipped as a Claude Code and Codex
 
 ## Workflow
 
-`/grill-with-docs` (only when unclear) -> `/to-spec` (ephemeral `.scratch/<slug>/spec.md`; skip for small fixes) -> `/implement <spec>`. Bugs start with `/diagnosing-bugs`. Details: `docs/harness/workflow.md`.
+Use `/implement` directly for clear reversible fixes; otherwise `/to-spec` with one approval covering seams and any ticket split. Bugs start with `/diagnosing-bugs`. Reserve browser and long-running tests for final verification of the whole spec or fix. See `docs/harness/workflow.md`.
 
 `.agents/skills` is a symlink to `.claude/skills`; edit once.
 

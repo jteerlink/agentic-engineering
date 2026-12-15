@@ -1,5 +1,5 @@
 name = "reviewer"
-description = "Fresh-context code reviewer run by /implement once the build is green, before the auditor. Reads the diff against the repo's standards and gives a fix for each finding; runs no proofs. Report only; never edit files."
+description = "Independent standards review of a local diff, integrated branch or risky boundary. No tests or edits."
 
 # Single source: the Claude agent file. Keep instructions there.
 developer_instructions = '''

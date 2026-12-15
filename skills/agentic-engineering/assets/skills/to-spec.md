@@ -12,10 +12,10 @@ Write down what was decided, without running a new interview. The spec is a work
 ## Steps
 
 1. If you haven't already, read `AGENTS.md`, `ARCHITECTURE.md`, `GLOSSARY.md`, the relevant ADRs, and the source and tests in the area. Use the glossary's terms throughout.
-2. **Agree the testing seams with the user first.** Prefer existing seams, ideally one, at the highest level that still catches the bug. {{repo: name the usual highest seam, e.g. a scenario/fixture test, and its prior-art file}} Give each seam one line on what it catches and what it misses.
-3. Draft the spec below. Every **Done when** item needs a runnable proof command. At least one per item must fail on the current code, unless the work is behavior-preserving; say so under Done when if it is. Expected values come from an independent source: {{repo: the repo's source of truth, e.g. production actuals, a spec doc}}, or a worked example. Never recompute them the way the code does. Mark a proof `(slow)` if it drives a browser or another slow end-to-end path: `/implement` leaves those to the auditor, and `/run-tickets` runs them once per spec rather than per ticket. A `(slow)` proof never counts as an item's fails-today proof; every Done-when item still needs a fast one. {{repo: if the repo has recorded real data (e.g. a fixture of production actuals), add "If the change alters existing output, at least one Done-when proof must check against <that data>, not only literals."; otherwise delete this sentence}}
-4. Show the user the spec and wait for approval. Revise on feedback.
-5. Write `.scratch/<slug>/spec.md` with `Status: approved`. End by printing `/implement .scratch/<slug>/spec.md`.
+2. Infer the highest useful existing public test seam. {{repo: name the usual highest seam, e.g. a scenario/fixture test, and its prior-art file}} Note any coverage gap. Ask separately only for material trade-offs or explicit approval requirements.
+3. Keep standard specs to problem, solution, acceptance checks, relevant regressions and Log. Include decisions, seams, exclusions and risks as needed; use the full template for complex work. Map every behavior to a runnable proof; one command can cover several. Use independent expectations from {{repo: the repo's source of truth, e.g. production actuals, a spec doc}} or a worked example. {{repo: if the repo has recorded real data (e.g. a fixture of production actuals), add "If the change alters existing output, at least one Done-when proof must check against <that data>, not only literals."; otherwise delete this sentence}}
+4. For new behavior prefer a fast failing assertion. Mark every browser-related or long-running test `(slow)` including regression suites containing them. Only the final auditor runs these after the entire spec is built. A deferred proof can stand alone; no early run or artificial fast test. Label behavior-preserving checks and optional evidence explicitly. All other checks are required.
+5. Present the spec, proposed seams and any multi-session ticket split (titles, dependencies, outcomes) together for one approval. Respect prior approvals and explicit holds. Write `.scratch/<slug>/spec.md` with `Status: approved` after approval. Continue only as authorized; otherwise show the next command (`/to-tickets` for a split, `/implement` otherwise).
 
 ## Template
 
@@ -34,10 +34,10 @@ Status: draft | approved | building | reviewing | verifying | done | blocked
 
 ## Done when
 - [ ] <observable behavior> — proof: `<command>` (fails today)
-- [ ] <the same behavior end to end> — proof: `<browser command>` (slow)
+- [ ] <browser-only or long-running behavior> — proof: `<command>` (slow)
 
 ## Must not change
-- [ ] Existing behavior stays the same — proof: `{{repo: regression suite command}}`
+- [ ] Existing behavior stays the same — proof: `{{repo: regression suite command}}` (final gate)
 - [ ] <other behavior to protect> — proof: `<command>`
 
 ## Testing seams
@@ -48,6 +48,9 @@ Status: draft | approved | building | reviewing | verifying | done | blocked
 
 ## Risks & gates
 - <AGENTS.md invariants touched, approvals needed, live checks that need credentials or network>
+
+## Tickets (multi-session only)
+- <title> — blocked by <IDs or none> — <outcome>
 
 ## Log
 <written by /implement: reviewer and auditor verdicts with local and live results; if blocked: root cause, approach, tried / failed / untried>

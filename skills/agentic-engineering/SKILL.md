@@ -7,7 +7,7 @@ description: Inspect a repository and create or reconcile its agent harness — 
 
 # Agentic Engineering
 
-Give coding agents short, accurate direction: a root guide (`AGENTS.md`), an architecture map (`ARCHITECTURE.md`), hard invariants, real commands, and a light loop (`/grill-with-docs` -> `/to-spec` -> `/implement` -> `reviewer` -> `auditor`). Reflect the target repository as it exists.
+Fit the harness to the repository. Teach quick fixes, standard specs and complex work with independent final verification. Reserve every browser-related and long-running test for the end of the whole spec or standalone fix.
 
 `<skill-dir>` means the directory containing this `SKILL.md`. Read [references/guide.md](references/guide.md) before writing anything.
 

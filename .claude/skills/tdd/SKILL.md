@@ -1,6 +1,6 @@
 ---
 name: tdd
-description: Red-green test-first rules — test only at agreed seams, expected values from an independent source, one vertical slice at a time. Use when building features or fixing bugs test-first.
+description: Test behavior at existing public seams, one slice at a time. Reserve browser and long-running checks for final verification.
 ---
 
 <!-- Adapted from mattpocock/skills (tdd), MIT License, Copyright (c) 2026 Matt Pocock -->
@@ -12,7 +12,7 @@ Use `GLOSSARY.md` terms in test names, and respect the ADRs in the area.
 ## Good tests
 
 - Test behavior through public interfaces, so a refactor that doesn't change behavior never breaks the test. The name says *what* happens: `test_expired_card_is_declined`, not `test_calls_card_validator`.
-- **Seams:** test only at seams agreed with the user (in the spec, or asked before the first test). The usual seam is `tests/test_harness.py` (offline checks over the repo's files).
+- **Seams:** use the approved seam or infer the existing public interface. Use `tests/test_harness.py` for offline checks.
 - **Mocks:** mock only at system boundaries, meaning the network, time, and randomness. Never mock our own modules. Unit tests stay offline (`AGENTS.md`).
 
 ## Anti-patterns
@@ -27,6 +27,7 @@ Use `GLOSSARY.md` terms in test names, and respect the ADRs in the area.
 
 ## Loop
 
-- Red before green. Write the failing test, watch it fail on an assertion, then write only enough code to pass it.
+- For fast non-browser checks, watch the intended assertion fail before writing the smallest passing change.
+- Prepare browser-related and long-running tests without running them. Only the final auditor executes them after the entire spec or standalone fix, even when they are the sole proof.
 - One seam, one test, one change per cycle.
 - Never refactor mid-cycle. Refactor only after green, as its own step, with the tests still passing.

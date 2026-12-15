@@ -1,5 +1,5 @@
 name = "auditor"
-description = "Fresh-context auditor run by /implement before work is called done. Runs the spec's proofs and reviews the diff on two separate axes (Spec, Standards). Report only; never edit files."
+description = "Independent final verification of integrated proofs and CI, plus standards for quick fixes. Report only."
 
 # Single source: the Claude agent file. Keep instructions there.
 developer_instructions = '''

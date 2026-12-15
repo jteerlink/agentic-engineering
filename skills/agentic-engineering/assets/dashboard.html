@@ -223,8 +223,9 @@ const NS = "http://www.w3.org/2000/svg";
 let inFlight = false, lastOk = null, lastSig = "", prevStage = new Map();
 
 // ---------- data ----------
-async function get(path) {
+async function get(path, allowMissing = false) {
   const r = await fetch(path, { cache: "no-store", signal: AbortSignal.timeout(5000) });
+  if (allowMissing && r.status === 404) return null;
   if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
   return r;
 }
@@ -391,8 +392,8 @@ function renderTrack(tickets) {
 
 function renderLanes(tickets) {
   const slugs = [...new Set(tickets.map(t => t.slug))];
-  // A spec whose tickets are all done folds into "Finished"; /retro deletes it from .scratch/ once merged.
-  const finished = slugs.filter(s => tickets.every(t => t.slug !== s || t.status === "done"));
+  const finished = slugs.filter(slug => tickets.every(ticket => ticket.slug !== slug ||
+    (ticket.status === "done" && ticket.parentStatus === "done")));
   const active = slugs.filter(s => !finished.includes(s));
   const lanes = document.getElementById("lanes");
   if (active.length) lanes.replaceChildren(...active.map(s => lane(s, tickets)));
@@ -410,7 +411,8 @@ function lane(slug, tickets) {
   const sec = el("section", "lane");
   sec.setAttribute("aria-label", `Spec ${slug}`);
   const head = el("div", "lane-head");
-  head.append(el("h2", null, slug), el("span", "progress", `${mine.filter(t => t.status === "done").length} of ${mine.length} done`));
+  const parentStatus = mine[0].parentStatus || "unknown";
+  head.append(el("h2", null, slug), el("span", "progress", `${mine.filter(t => t.status === "done").length} of ${mine.length} tickets done · Spec: ${parentStatus}`));
   const pr = mine.map(t => t.pr).find(u => /^https:\/\/\S+$/.test(u));  // untrusted: plain https links only
   if (pr) {
     const a = el("a");
@@ -450,9 +452,13 @@ async function refresh() {
     const tickets = [];
     for (const slugDir of await links("./", "/")) {
       const slug = decodeURIComponent(slugDir.slice(0, -1));
-      for (const f of await links(`${slugDir}issues/`, ".md")) {
+      const files = await links(`${slugDir}issues/`, ".md");
+      if (!files.length) continue;
+      const parent = await get(`${slugDir}spec.md`, true);
+      const parentStatus = parent ? field((await parent.text()).split(/^## /m)[0], "Status").toLowerCase() : "";
+      for (const f of files) {
         const r = await get(`${slugDir}issues/${f}`);
-        tickets.push(parse(slug, decodeURIComponent(f), await r.text(), Date.parse(r.headers.get("Last-Modified"))));
+        tickets.push({ ...parse(slug, decodeURIComponent(f), await r.text(), Date.parse(r.headers.get("Last-Modified"))), parentStatus });
       }
     }
     for (const t of tickets) classify(t, tickets);

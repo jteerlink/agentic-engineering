@@ -18,8 +18,8 @@ You run one command in a repo. The agent reads the codebase, finds the real test
 - **`AGENTS.md`** (with `CLAUDE.md` pointing at it): invariants, real commands, patterns. Short and operational.
 - **`ARCHITECTURE.md`**: components, flow, and contracts.
 - **Nine workflow skills** in `.claude/skills/`, each filled in with this repo's own test seams and commands.
-- **A `reviewer` agent** that reads the finished diff in a fresh context for bugs, security, `AGENTS.md` and ADR compliance, and code quality, and gives a one-line fix for each finding. It runs no tests. `/implement` applies the fixes itself and asks you only when an important finding needs a decision.
-- **An `auditor` agent** that runs once the reviewer passes, also in a fresh context. It checks that no test was weakened, runs every proof (including the slow end-to-end ones the builder skips), and checks the work against the spec.
+- **A `reviewer` agent** checks the integrated diff for bugs, security, repository rules and quality. Important findings block; nits are advisory.
+- **An `auditor` agent** verifies acceptance, test integrity and the full CI gate at the end. On quick fixes it also covers standards in the same pass.
 - **The ticket board** (only if you say yes when asked).
 
 Claude Code and Codex share one copy of everything. Codex reads the same skills through a symlink, so the two never drift apart.
@@ -82,12 +82,13 @@ Run it again at any time to bring an existing harness up to date. It updates fil
 
 ## The workflow
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/workflow-dark.png">
-  <img src="docs/images/workflow-light.png" width="100%" alt="Workflow. Bugs start at /diagnosing-bugs: a small fix goes straight to reviewer and auditor, a bigger one to /to-spec. Features go /grill-with-docs (only if unclear), /to-spec (you approve it), /implement (test-first), reviewer then auditor (each in a fresh context; fixes are applied in /implement, up to 3 repairs), then a pull request you review and merge. A spec too big for one session goes to /to-tickets (you approve the split), then /run-tickets works each ready ticket unattended into one draft PR per spec. Below: where each step's output lands, either kept in git (GLOSSARY.md, docs/adr/, tests, commits, PR description) or scratch (spec.md, issues, the spec's Log).">
-</picture>
+| Path | When | Verification |
+|---|---|---|
+| Quick | Clear, reversible local fix | Focused checks → one independent auditor covering review and the gate |
+| Standard | Feature with a short approved spec | Fast checks → integrated review → final audit |
+| Complex | Risky boundary or multi-session work | Full spec, focused checkpoints before dependent work → integrated review → final audit |
 
-<sub>Source: <a href="docs/images/workflow.html">docs/images/workflow.html</a>. Edit it, then re-screenshot it with <code>?theme=light</code> and <code>?theme=dark</code>.</sub>
+All browser-related and long-running tests wait for the end of the entire spec or standalone fix. This includes baseline, diagnosis, mixed suites and CI commands. Use a fast non-browser subset during development or defer the command.
 
 Plans are ephemeral: a spec lives at `.scratch/<slug>/spec.md` (gitignored) and `/retro` deletes it after merge. What lasts goes into tests, `docs/adr/` (decisions that are hard to reverse) and `GLOSSARY.md` (domain terms, created the first time one comes up).
 
@@ -99,7 +100,7 @@ Skip the spec. Describe the fix and let `/implement` take it test-first:
 /implement Pagination drops the last item when the total is an exact multiple of the page size
 ```
 
-It writes a failing test, makes the smallest change, runs the repo's test gate, applies the fixes `reviewer` suggests, gets a verdict from `auditor`, and hands back a PR description. It commits or opens a PR only when you ask.
+It checks the affected behavior, makes the smallest change and returns a short result after independent verification. No spec, separate reviewer or PR draft is required. Commit and publish only on request.
 
 ### Example: a feature
 
@@ -113,7 +114,7 @@ The agent asks numbered questions with recommended answers ("Which columns? Reco
 /to-spec
 ```
 
-This turns the conversation into `.scratch/csv-export/spec.md`. Every "Done when" item comes with a command that fails today and must pass afterwards:
+Approve the behavior, inferred test seams and any ticket split together. The resulting `.scratch/csv-export/spec.md` ties each outcome to a runnable check:
 
 ```md
 # CSV export for reports
@@ -128,13 +129,13 @@ Status: approved
 - [ ] Existing behavior stays the same — proof: `make test`
 ```
 
-Proofs marked `(slow)`, such as browser tests, are left to the auditor. Every goal still needs a fast proof that fails today.
+Mark deferred proofs `(slow)`. A browser-only behavior can use that proof alone. One test can cover multiple criteria.
 
 ```
 /implement .scratch/csv-export/spec.md
 ```
 
-It runs the "Must not change" proofs first and stops if they are already red. Then it builds red-first and repairs at most 3 times per proof. Next, `reviewer` checks the diff: `/implement` applies every suggested fix and asks the same reviewer to check again until it passes. Then `auditor` runs all the proofs and gives a verdict. Both verdicts are logged in the spec, with local and live results recorded separately, so "not run" is never reported as "passed".
+Build with fast checks, then review the integrated diff. The auditor runs the full gate and deferred checks once on the reviewed revision. Missing required evidence blocks completion. Report Local and Live results separately.
 
 ### Example: work that spans sessions
 
@@ -144,7 +145,7 @@ When a spec is too big for one session, split it into tickets:
 /to-tickets .scratch/csv-export/spec.md
 ```
 
-You review a numbered list of vertical slices and the dependencies between them. Each approved slice becomes a file:
+Use the split approved with the spec. Each slice becomes a file:
 
 ```md
 # 02: Column picker
@@ -163,7 +164,7 @@ Then let it run unattended:
 /run-tickets .scratch/csv-export/spec.md
 ```
 
-It works through every ready ticket in one git worktree (`.claude/worktrees/csv-export`). Each ticket goes through `/implement`, gets one commit, and is pushed to **one draft PR for the whole spec**. The run stops at the first blocked ticket and tells you what a human needs to do. It never merges, never marks the PR ready, and never deploys. Running it again resumes where it stopped.
+The runner commits each slice locally in one worktree. It continues independent work after a blocker only when safe. It reviews and audits the integrated branch and publishes one draft PR at handoff, including any blockers. It never merges, marks ready or deploys.
 
 ### Example: a bug
 
@@ -171,14 +172,14 @@ It works through every ready ticket in one git worktree (`.claude/worktrees/csv-
 /diagnosing-bugs  The nightly import sometimes writes duplicate rows
 ```
 
-It builds a loop that reproduces the failure on demand before it forms any hypothesis. A small fix it makes itself, then runs `reviewer` and `auditor` on the diff; a bigger one goes through `/to-spec` → `/implement`.
+Use a focused reproduction. If it isolates the cause, proceed to the fix. Investigate competing explanations only when needed. Reserve browser and long-running tests for the final audit.
 
 ## Commands
 
 | Command | Use it when |
 |---|---|
 | `/grill-with-docs` | Scope, a domain rule, or what counts as done is unclear. Interviews you in rounds; writes terms and ADRs. |
-| `/to-spec` | You've agreed what to build. Writes `.scratch/<slug>/spec.md` with a failing proof for every goal. |
+| `/to-spec` | Agree on behavior, proofs and any split in one approval. |
 | `/to-tickets` | The spec won't fit one session. Splits it into ticket files with dependencies. |
 | `/implement <spec, ticket, or description>` | Building anything: test-first, verified, logged. |
 | `/run-tickets <spec>` | You want the tickets worked unattended into one draft PR. |
@@ -202,7 +203,7 @@ Then go to http://127.0.0.1:8765/dashboard.html.
 
 - **One row per spec**, with tickets lined up under **Waiting → Ready → Building → Reviewing → Verifying → Done**. Blocked tickets and tickets with an unrecognised status go to **Needs attention**, so they never silently disappear.
 - **Motion only where work is happening:** the arrows into and out of Building, Reviewing and Verifying animate; building cards show "Being worked on", reviewing cards "Reviewer checking" (the `reviewer` agent, code standards) and verifying cards "Auditor checking" (the `auditor` agent, proofs and spec). If nothing is in progress, nothing moves.
-- **Finished specs fold away:** a spec whose tickets are all done moves into a collapsed **Finished specs** section. `/retro` deletes it once its PR is merged.
+- **Finished specs fold away** only when all tickets and the parent spec are done. A missing or blocked parent stays visible.
 - **Stale is obvious:** if the server stops answering, a banner appears, the last good view stays, and all animation stops.
 - **Light, dark, or follow the system**, from the switch in the top right. Reduced-motion settings are respected.
 
@@ -256,9 +257,9 @@ Teams that run coding agents keep reporting the same eight ways it goes wrong. E
 | Long docs go stale and crowd the context | **A map, not a manual** [1,2,5]: a short index that points to the right files | A short `AGENTS.md` and `ARCHITECTURE.md` |
 | Agents guess at data and runtime state | **Tools over prose** [2,3,5]: check real state by running commands | Read-only Inspect commands in `AGENTS.md` |
 | Lessons stay in one chat and get repeated | **Learn once, enforce always** [2,4,5]: repeated corrections become rules every session loads | Same mistake twice → one new rule (`/retro`) |
-| "Done" is decided after the code is written | **Define done before code** [1,4,5]: agree on observable criteria and runnable checks first | `/to-spec`: every goal gets a proof that fails today |
+| Acceptance drifts | **Define done before code** [1,4,5] | Map outcomes to runnable checks; defer browser and long-running tests until final verification |
 | Long tasks drift and lose progress | **One feature, state on disk** [3,4]: one scoped unit at a time, with progress kept in files | One `.scratch` spec, or one ticket, with its own Log |
-| Agents grade their own work too kindly | **The builder is not the checker** [4,5]: a fresh agent verifies; builders never approve themselves | `reviewer` reads the diff, then `auditor` reruns the proofs, each in a fresh context |
+| Agents grade their own work too kindly | **The builder is not the checker** [4,5] | Independent final audit, with separate integrated review for specs |
 | Agents take risky actions without asking | **Humans steer, agents execute** [1,2,5]: people set intent and approve risk | Approval gates; commits only on request; never merges |
 
 Sources:

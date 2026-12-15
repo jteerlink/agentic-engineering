@@ -13,7 +13,7 @@ A skill that a coding agent (Claude Code or Codex) runs inside a target repo to 
 | workflow | Markdown template | The loop and phase-boundary rules | `skills/agentic-engineering/assets/workflow.md` | `skills/agentic-engineering/assets/workflow.md` |
 | skills | Markdown templates | grill-with-docs, to-spec, to-tickets, run-tickets, implement, tdd, diagnosing-bugs, handoff, retro | `skills/agentic-engineering/assets/skills/` | `skills/agentic-engineering/assets/skills/implement.md` |
 | dashboard | Static HTML + inline JS (optional install) | Read-only ticket board polling `.scratch` tickets over a localhost `http.server` | `skills/agentic-engineering/assets/dashboard.html` | `skills/agentic-engineering/assets/dashboard.html` |
-| agents | Markdown + TOML pointer | Fresh-context `reviewer` (standards, gives fixes) then `auditor` (proofs, spec) | `skills/agentic-engineering/assets/agents/` | `skills/agentic-engineering/assets/agents/auditor.md` |
+| agents | Markdown + TOML pointer | Integrated reviewer then final auditor; auditor covers both roles for quick fixes | `skills/agentic-engineering/assets/agents/` | `skills/agentic-engineering/assets/agents/auditor.md` |
 | codex-ui | YAML | Display name and default prompt in Codex | `skills/agentic-engineering/agents/openai.yaml` | `skills/agentic-engineering/agents/openai.yaml` |
 | plugin | JSON manifests | Make the repo installable as a Claude Code and a Codex plugin that ships only the installer skill | `.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/` | `.codex-plugin/plugin.json` |
 | own-harness | Filled copies of the templates | This repo's harness | `.claude/`, `.codex/`, `.agents/skills`, `docs/harness/` | `AGENTS.md` |

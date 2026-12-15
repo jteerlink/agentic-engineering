@@ -15,7 +15,7 @@ Small and operational; no generic advice or transient plans. Sections:
 - **Commands**: only commands manifests, CI, or scripts support.
 - **Inspect**: read-only tools to observe the running system or data before editing. Omit when none exist.
 - **Patterns**: `copy X for Y` / `do not copy Z`.
-- **Workflow**: one-line flow `/grill-with-docs` (only when unclear) -> `/to-spec` (ephemeral `.scratch/<slug>/spec.md`; skip for small fixes) -> `/implement <spec>`; bugs start with `/diagnosing-bugs`; point to `docs/harness/workflow.md`. Note that `.agents/skills` is a symlink to `.claude/skills` (edit once). Include the self-improvement rule: when corrected twice or needing 2+ repairs for the same mistake, add an Invariant or Pattern.
+- **Workflow**: direct `/implement` for clear reversible fixes; otherwise `/to-spec` with one approval for seams and any ticket split. Start bugs with `/diagnosing-bugs`. Reserve browser and long-running tests for final verification. Link `docs/harness/workflow.md`. Note the `.agents/skills` symlink to `.claude/skills` (edit once). When corrected twice or needing 2+ repairs for the same mistake, add an Invariant or Pattern.
 
 ## `ARCHITECTURE.md`
 

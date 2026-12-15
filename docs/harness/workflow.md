@@ -1,9 +1,6 @@
 # Feature Workflow
 
-```text
-/grill-with-docs (if unclear) -> /to-spec -> /implement -> PR
-                                        \-> /to-tickets -> /run-tickets -> draft PR  (multi-session work)
-```
+Choose the lightest path that fits. Use `/grill-with-docs` only for unresolved decisions. Start bugs with `/diagnosing-bugs`; a conclusive repro needs no interview.
 
 ## Where things live
 
@@ -16,14 +13,13 @@
 
 ## Loop
 
-1. **Clarify** (`/grill-with-docs`, only when scope, a domain rule, defect vs. trade-off, or proof is unclear): rounds of numbered questions with recommended answers; terms and ADRs written as they settle.
-2. **Spec** (`/to-spec`; skip for small fixes): agree test seams, then Done-when items each with a proof that fails today, Must-not-change proofs, risks and approval gates. User approves before building.
-3. **Tickets** (`/to-tickets`, only for multi-session work): vertical slices with blocking edges. `/run-tickets <spec>` works the frontier unattended: each ticket through `/implement` in one worktree, a commit per ticket, one draft PR per spec, stopping at the first blocked ticket. It never merges.
-   Dashboard (optional, read-only, if `docs/harness/dashboard.html` is installed): `ln -sf ../docs/harness/dashboard.html .scratch/dashboard.html && python3 -m http.server 8765 --bind 127.0.0.1 -d .scratch`, then open http://127.0.0.1:8765/dashboard.html. It serves only `.scratch/`. `/run-tickets` starts it in the background and gives you the URL; outside a run, ask the agent to start the ticket board.
-4. **Implement** (`/implement <spec>`): `/tdd` red-first at agreed seams, smallest change, 3-repair limit, fresh `reviewer` (standards; its fixes applied automatically), then fresh `auditor` (proofs and spec, Local vs Live), result logged in the spec.
-5. **PR**: evidence from the spec's Log; commit or open a PR only when asked.
+1. **Quick fix:** for clear, reversible local work, `/implement` directly with focused checks, one fresh auditor covering standards and verification, and a short result.
+2. **Standard feature:** `/to-spec` proposes a short spec and existing test seams for one approval. `/implement` builds with fast non-browser checks, then a fresh reviewer checks the diff and a fresh auditor verifies it. Only Important findings block; nits are advisory.
+3. **Complex work:** use a full spec and focused reviewer checkpoints before dependent work relies on risky boundaries. Include a multi-session split in the same approval when needed. `/to-tickets` writes it; `/run-tickets` commits each slice in one worktree, continuing independent work only when clean and safe. Review and audit the whole branch once, then publish one draft PR at handoff. Never merge.
 
-Bugs: `/diagnosing-bugs` first (tight red loop before hypotheses). It fixes a small bug itself and runs `reviewer` and `auditor` on the diff; a bigger fix goes through `/to-spec` -> `/implement`.
+**Final only:** all browser-related and long-running tests, including mixed suites, wait until final verification of the entire spec or standalone fix. The auditor owns the full gate. A deferred check may be the sole proof. Record Local and Live results separately; missing required evidence blocks the parent. Only a passing parent with all tickets done is finished.
+
+Respect explicit holds and approval gates. Outside `/run-tickets`, commit or publish only on request. If installed, serve the dashboard from `.scratch/` on loopback only; see `/run-tickets` setup.
 
 ## Phase boundaries
 
