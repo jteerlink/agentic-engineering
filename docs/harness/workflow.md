@@ -15,7 +15,7 @@ Choose the lightest path that fits. Use `/grill-with-docs` only for unresolved d
 
 1. **Quick fix:** for clear, reversible local work, `/implement` directly with focused checks, one fresh auditor covering standards and verification, and a short result.
 2. **Standard feature:** `/to-spec` proposes a short spec and existing test seams for one approval. `/implement` builds with fast non-browser checks, then a fresh reviewer checks the diff and a fresh auditor verifies it. Only Important findings block; nits are advisory.
-3. **Complex work:** use a full spec and focused reviewer checkpoints before dependent work relies on risky boundaries. Include a multi-session split in the same approval when needed. `/to-tickets` writes it; `/run-tickets` commits each slice in one worktree, continuing independent work only when clean and safe. Review and audit the whole branch once, then publish one draft PR at handoff. Never merge.
+3. **Complex work:** include any multi-session split in the spec approval. `/to-tickets` adds one final audit ticket dependent on every slice. `/run-tickets` uses fast checks and a scoped code review before each slice commit, continuing independent work only when clean and safe. The final ticket skips building: review the integrated branch, then audit it. Publish one draft PR at handoff. Never merge.
 
 **Final only:** all browser-related and long-running tests, including mixed suites, wait until final verification of the entire spec or standalone fix. The auditor owns the full gate. A deferred check may be the sole proof. Record Local and Live results separately; missing required evidence blocks the parent. Only a passing parent with all tickets done is finished.
 

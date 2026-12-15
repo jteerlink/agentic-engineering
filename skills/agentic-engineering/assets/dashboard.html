@@ -126,6 +126,8 @@
   .card .num { font-weight: 650; color: var(--text); }
   .card .file { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .card .age { margin-left: auto; flex: none; }
+  .card.audit { background: color-mix(in oklab, var(--blue) 7%, var(--surface)); }
+  .card.audit .i { color: var(--blue); flex: none; }
   .card .title { font-weight: 600; overflow-wrap: anywhere; }
   .card .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
   .chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); font-size: 12px; color: var(--muted); }
@@ -207,6 +209,7 @@ const STAGES = [
   { key: "attention", label: "Needs attention", hint: "Blocked or unreadable", icon: "alert" },
 ];
 const ICONS = {
+  shield: [["path", { d: "M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5Z" }]],
   clock: [["circle", { cx: 12, cy: 12, r: 8.5 }], ["path", { d: "M12 7.5V12l3 2" }]],
   circle: [["circle", { cx: 12, cy: 12, r: 8.5 }], ["circle", { cx: 12, cy: 12, r: 2.5 }]],
   spin: [["circle", { cx: 12, cy: 12, r: 8.5, opacity: 0.3 }], ["path", { d: "M12 3.5a8.5 8.5 0 0 1 8.5 8.5", class: "spin-arc" }]],
@@ -251,6 +254,7 @@ function parse(slug, file, text, modified) {
   const num = (file.match(/^(\d+)/) || [, ""])[1];
   return {
     id: `${slug}/${file}`, slug, file, num, modified,
+    audit: field(text.split(/^## /m)[0], "Type").toLowerCase() === "final-audit",
     title: h1.replace(new RegExp(`^${num}\\s*:\\s*`), ""),
     status: field(text, "Status").toLowerCase(), pr: field(text, "PR"), blockers,
     log: log ? log.trim().split(/\n\s*\n/).pop().slice(-400) : "",
@@ -333,6 +337,10 @@ function card(t) {
   c.dataset.tone = t.tone;
   const top = el("div", "top");
   top.title = t.file;
+  if (t.audit) {
+    c.classList.add("audit");
+    top.append(icon("shield"));
+  }
   top.append(el("span", "num", t.num || "—"), el("span", "file", t.file));
   const age = el("span", "age");
   age.dataset.mod = String(t.modified);
@@ -353,7 +361,7 @@ function card(t) {
   } else if (t.stage === "verifying") {
     meta.append(el("span", "pulse"), el("span", null, "Auditor checking"));
   } else if (t.stage === "done") {
-    meta.append(icon("check"), el("span", null, "Verified"));
+    meta.append(icon("check"), el("span", null, t.audit ? "Spec verified" : "Reviewed"));
   } else if (t.tone === "blocked") {
     meta.append(icon("alert"), el("span", null, "Blocked · needs a human"));
   } else {
@@ -412,7 +420,9 @@ function lane(slug, tickets) {
   sec.setAttribute("aria-label", `Spec ${slug}`);
   const head = el("div", "lane-head");
   const parentStatus = mine[0].parentStatus || "unknown";
-  head.append(el("h2", null, slug), el("span", "progress", `${mine.filter(t => t.status === "done").length} of ${mine.length} tickets done · Spec: ${parentStatus}`));
+  const done = mine.filter(ticket => ticket.status === "done").length;
+  const percent = Math.floor(100 * done / mine.length);
+  head.append(el("h2", null, slug), el("span", "progress", `${done} of ${mine.length} tickets done (${percent}%) · Spec: ${parentStatus}`));
   const pr = mine.map(t => t.pr).find(u => /^https:\/\/\S+$/.test(u));  // untrusted: plain https links only
   if (pr) {
     const a = el("a");

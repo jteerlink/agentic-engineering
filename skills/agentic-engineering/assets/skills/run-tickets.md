@@ -14,18 +14,20 @@ Running this skill authorizes commits, push and one draft PR for this spec. Neve
 3. Confirm the parent is approved or resuming. Respect holds. A blocked ticket stays blocked until its cause is resolved.
 4. Worktree: reuse `.claude/worktrees/<slug>` if `git worktree list` shows it. Otherwise, from the main checkout, run `git fetch` and then `git worktree add --no-track .claude/worktrees/<slug> -b tickets/<slug> origin/{{repo: base branch, e.g. main}}`. If branch `tickets/<slug>` already exists, run `git worktree add .claude/worktrees/<slug> tickets/<slug>` instead. Never put it under `.scratch/`, because the dashboard serves that folder.
 5. If the worktree is dirty, resume only when the active ticket or parent Log establishes ownership of every change. Otherwise stop and report the leftovers. Resolve ignored harness files from the main checkout; run checks and inspect diffs in the worktree.
-6. Resume from the Logs and branch history. Reconcile interrupted commits before picking; never duplicate a commit. If the parent already passed at the same revision with no changes, resume pending publication only. Otherwise reset stale completion before building.
+6. Reconcile interrupted commits from Logs and branch history. Ensure exactly one `Type: final-audit` using `/to-tickets` step 4, adding it to older runs if missing. Stop on duplicates. If the parent and audit passed for this unchanged scope and revision, resume pending publication only. For older completed runs, backfill the audit verdict only from matching integrated evidence. If implementation reopens, scope changes or the reviewed revision changes, reset the audit to `ready` and parent to `building`, retaining prior evidence.
 
 ## Build
 
-1. Resume an interrupted ticket first. Otherwise pick the lowest-numbered ready ticket whose blockers are done. Set the parent to `building`. Run `/implement` with the absolute ticket path in the main checkout from inside the worktree. Run only focused fast non-browser checks, never the full gate or deferred tests.
-2. For a done ticket, commit only its changes using its title and log the commit. Check that the worktree is clean before picking again. Before dependent work relies on a risky boundary, ensure its fast checks and reviewer checkpoint passed.
+1. Consider **implementation tickets only**. Resume interrupted work first. Otherwise pick the lowest-numbered ready slice whose blockers are done. Set the parent to `building`. Record starting HEAD in the ticket Log before editing; pass it and the absolute ticket path to `/implement` inside the worktree. Run only focused fast non-browser checks.
+2. Commit only the slice's changes after its scoped reviewer passes and it is `done`. Use its title and log the commit. Check that the worktree is clean before picking again.
 3. On a blocker, record the reason and next action in the ticket Log. Continue independent tickets only if the worktree is clean, no shared failure or approval gate applies, and their dependencies are satisfied. Otherwise stop; never mix unfinished changes into another commit.
-4. If any tickets remain when no safe work is ready, mark the parent `blocked` and go to handoff without final tests. If all tickets are done, proceed to final verification.
+4. If implementation remains but no safe work is ready, mark the parent `blocked` and go to handoff without final tests. Once every implementation ticket is done and committed, select the final audit directly, never through Build.
 
 ## Final verification
 
-Enter `/implement` **Final verification** once for the parent spec against `origin/{{repo: base branch, e.g. main}}...HEAD` in the worktree. Review all commits, then audit the full gate and all deferred checks, including every browser-related and long-running test. Commit authorized integrated repairs before rechecking the new revision. Record the final verdict and revision on the parent; failed or incomplete required checks leave it `blocked` even when all tickets are done. On resume retry only after the blocker clears.
+1. Require all implementation dependencies done and committed. Enter `/implement` **Final verification** once with the parent spec against `origin/{{repo: base branch, e.g. main}}...HEAD`. Mirror each phase on both audit ticket and parent: `reviewing` for integrated review across slices, then `verifying` for the independent auditor. Run the full gate, all acceptance and regression checks, including browser-related and long-running tests, only here.
+2. On resume continue the interrupted phase using evidence for the same revision. Commit only actual authorized repairs before renewed review; never create a placeholder audit commit. Record revision, verdicts, Local and Live results and unresolved findings in the parent Log and summarize them in the audit Log.
+3. Mark both `done` only after integrated PASS. On unresolved failure or missing required evidence set both `blocked`, record next action and hand off. Resume only after the blocker clears.
 
 ## Handoff
 

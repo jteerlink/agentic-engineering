@@ -164,7 +164,9 @@ Then let it run unattended:
 /run-tickets .scratch/csv-export/spec.md
 ```
 
-The runner commits each slice locally in one worktree. It continues independent work after a blocker only when safe. It reviews and audits the integrated branch and publishes one draft PR at handoff, including any blockers. It never merges, marks ready or deploys.
+Each slice moves from Building through Reviewing to Done. A reviewer checks only that diff and directly affected code for correctness, security and scope. It runs no tests. Only Important findings block the local commit. The runner continues independent work after a blocker only when safe.
+
+`/to-tickets` automatically adds one **Final spec review & audit** ticket (`Type: final-audit`) blocked by every implementation ticket. With four slices complete the board shows **4 of 5 (80%)**. The shield marks the final ticket: it moves from Waiting to Ready, then Reviewing for cross-ticket integration and Verifying for the full gate and deferred tests. It creates no empty commit. Missing required evidence or unresolved failures block both the ticket and spec. The runner publishes one draft PR at handoff; it never merges, marks ready or deploys.
 
 ### Example: a bug
 

@@ -13,12 +13,15 @@ Read `AGENTS.md`, relevant architecture, ADRs, code and any spec or ticket. Resp
 - **Standard:** use a short approved spec. If scope is unclear, clarify before building.
 - **Complex:** use a full approved spec for risky or multi-session work. Before building on a migration, permissions change or shared contract, get a fresh reviewer checkpoint on that boundary and run focused fast checks. Split into tickets only when useful.
 
+For `Type: final-audit`, skip Build entirely. Follow `/run-tickets` Final verification with the parent and integrated diff, without initiating publication on your own.
+
 ## Build
 
 1. Set `Status: building` where applicable. Identify focused fast checks for touched behavior and relevant regressions. Run a focused baseline when useful. Stop on relevant or unexplained baseline failures; record demonstrated unrelated failures for comparison at handoff.
 2. Use `/tdd` one behavior at a time. Confirm a fast test fails on the intended assertion, then make the smallest change and rerun it. If already green, check whether the behavior exists or improve the proof; ask only if intent changes. For behavior-preserving changes verify preservation instead. Never weaken existing tests or fixtures.
 3. **Final only:** reserve every browser-related or long-running test for the final audit of the whole spec, even if unmarked, fast in a browser, or nested inside another command. Use a fast non-browser subset or defer the entire command. This applies to baseline, diagnosis, red/green, repairs and checkpoints. If only a deferred check can prove the change, prepare it now and record it as pending; do not invent a proxy. For quick work the final check is the end of the fix.
-4. Run affected fast regressions. For a ticket, append evidence and pending parent checks to its `## Log`, mark it `done` for dependency purposes and return to the runner. No full gate, per-ticket audit or PR description. A standalone ticket also requires parent verification after the last slice.
+4. Run affected fast regressions. For an implementation ticket set `Status: reviewing`. Give a fresh `reviewer` the ticket, its starting revision and only its diff (including staged, unstaged and new files). Request a scoped review; reuse a boundary checkpoint if it covered this exact diff and scope.
+5. For tickets only: on Important findings return to `building`, repair, rerun affected fast checks and have the same reviewer recheck the changed areas. Stop on a required decision or three failed repairs and mark `blocked`. Nits are advisory. Log evidence, verdict and deferred parent checks. Only after PASS set `done` and return. Leave integrated verification to the final audit ticket; no per-slice audit or PR.
 
 ## Final verification
 

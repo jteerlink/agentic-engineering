@@ -59,6 +59,21 @@ class Harness(unittest.TestCase):
             for where, part in (("description", description), ("Output", output)):
                 self.assertIn(f.stem, part, f"SKILL.md {where} does not name `{f.stem}`; Install, Output and description change together (AGENTS.md).")
 
+    def test_final_audit_ticket_contract(self):
+        assets = SKILL / "assets"
+        writer = (assets / "skills/to-tickets.md").read_text()
+        templates = re.findall(r"```md\n(.*?)```", writer, re.S)
+        audits = [template for template in templates if "Type: final-audit" in template]
+        self.assertEqual(len(audits), 1)
+        self.assertEqual(templates[-1], audits[0])
+        self.assertRegex(audits[0], r"(?m)^Status: ready$")
+        self.assertRegex(audits[0], r"(?m)^Blocked by: <[^>]+>$")
+        for skill in ("run-tickets", "implement"):
+            self.assertIn("Type: final-audit", (assets / f"skills/{skill}.md").read_text())
+        board = (assets / "dashboard.html").read_text()
+        self.assertIn('"final-audit"', board)
+        self.assertEqual(board, (ROOT / "docs/harness/dashboard.html").read_text())
+
     def test_dashboard_is_self_contained(self):
         f = SKILL / "assets/dashboard.html"
         self.assertTrue(f.exists(), "assets/dashboard.html is missing.")

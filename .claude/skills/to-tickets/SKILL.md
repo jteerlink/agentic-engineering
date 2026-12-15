@@ -20,7 +20,7 @@ Split the spec into **vertical slices**. Each slice is a narrow but complete pat
 ```md
 # NN: <title>
 Blocked by: <NN, NN> | none
-Status: ready | building | reviewing | verifying | done | blocked
+Status: ready | building | reviewing | done | blocked
 
 <the end-to-end behavior this ticket makes work>
 
@@ -33,4 +33,19 @@ Status: ready | building | reviewing | verifying | done | blocked
 ## Log
 ```
 
-Keep all browser-related and long-running tests and the full gate on the parent spec for final verification. Link deferred outcomes to parent proofs. Ensure every ticket outcome is covered by the integrated checks. Do not start work or publish unless authorized.
+4. Automatically append exactly one `NN-final-audit.md` after all implementation tickets, without another approval. Use the next free number and list **every** implementation ID, including independent slices. Reuse the existing `Type: final-audit` file on reruns; refresh its dependencies without losing its Log. No implementation ticket may depend on it.
+
+```md
+# NN: Final spec review & audit
+Type: final-audit
+Blocked by: <all implementation IDs, comma separated>
+Status: ready
+
+## Done when
+- [ ] Integrated review passes across all slices.
+- [ ] Every required parent criterion, regression and CI check passes on the reviewed revision.
+
+## Log
+```
+
+The board derives Waiting from unmet dependencies. Keep proof commands on the parent, including all browser-related and long-running tests. Link deferred outcomes to those proofs. Do not start work or publish unless authorized.

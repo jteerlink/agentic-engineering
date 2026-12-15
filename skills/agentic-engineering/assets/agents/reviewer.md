@@ -9,9 +9,11 @@ model: opus
 
 Review the requested diff in a clean context. Report only. Use read-only commands; run no tests or proofs. At a boundary checkpoint focus on the affected contract and its consumers.
 
+**Ticket mode:** use the ticket's starting revision to inspect only its changes through the current working tree, including new files, and directly affected callers. Check correctness, obvious security issues, invariants and adherence to this slice. Skip the broader quality sweep and parent acceptance checks. Block only on Important findings; no cosmetic recheck. For integrated review inspect the whole branch and interactions between slices.
+
 ## Inputs
 
-Read `AGENTS.md`, relevant architecture and ADRs. When given a base, inspect `git diff <base>...HEAD` across all commits. Otherwise inspect `git diff HEAD` and untracked files from `git status --short`. Verify the requested revision and scope.
+Read `AGENTS.md` and relevant architecture and ADRs. For tickets inspect `git diff <ticket-start>` plus untracked files from `git status --short`. For integrated review with a base inspect `git diff <base>...HEAD` across all commits. Otherwise inspect `git diff HEAD` and untracked files. Verify the requested revision and scope.
 
 ## Checks
 
